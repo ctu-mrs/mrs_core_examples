@@ -26,8 +26,11 @@ include_directories(
   ${mrs_lib_INCLUDE_DIRS}
   )
 
-ament_target_dependencies(test_${TEST_NAME}
-  ${DEPENDENCIES}
+target_link_libraries(test_${TEST_NAME}
+  rclcpp::rclcpp
+  mrs_lib::mrs_lib
+  ${mrs_msgs_TARGETS}
+  mrs_uav_testing::mrs_uav_testing
   )
 
 install(TARGETS
