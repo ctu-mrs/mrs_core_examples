@@ -3,7 +3,7 @@ root: ./
 name: simulation
 socket_name: mrs
 attach: false
-tmux_options: -f /etc/ctu-mrs/tmux.conf
+tmux_options: -f <%= `ros2 pkg prefix --share mrs_uav_core`.strip %>/config/tmux.conf
 # you can modify these
 startup_window: status
 pre_window: export UAV_NAME=uav1;
@@ -13,12 +13,12 @@ pre_window: export UAV_NAME=uav1;
             export CUSTOM_CONFIG=./config/custom_config.yaml;
             export NETWORK_CONFIG=./config/network_config.yaml;
             export USE_SIM_TIME="true";
-            export RMW_IMPLEMENTATION=rmw_zenoh_cpp
+            export RMW_IMPLEMENTATION=${RMW_IMPLEMENTATION:-rmw_zenoh_cpp}
 windows:
   - router:
       layout: tiled
       panes:
-        - ros2 run rmw_zenoh_cpp rmw_zenohd
+        - if [ "$RMW_IMPLEMENTATION" = "rmw_zenoh_cpp" ]; then ros2 run rmw_zenoh_cpp rmw_zenohd; else echo "RMW_IMPLEMENTATION=$RMW_IMPLEMENTATION, the zenoh router is not needed"; fi
   - simulator:
       layout: tiled
       panes:
