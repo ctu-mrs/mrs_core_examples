@@ -15,6 +15,15 @@ from launch.substitutions import (
 ## https://github.com/MetroRobots/rosetta_launch?tab=readme-ov-file
 
 from ament_index_python.packages import get_package_share_directory
+from xml.etree import ElementTree
+
+# rclcpp_components 32 (Lyrical) selects the events callback-group executor with component_container --executor-type,
+# older ones ship it as component_container_events_cbg and their component_container ignores the option
+package_xml = os.path.join(get_package_share_directory('rclcpp_components'), 'package.xml')
+if int(ElementTree.parse(package_xml).findtext('version').split('.')[0]) >= 32:
+    container_executable, container_arguments = 'component_container', ['--executor-type', 'events-cbg']
+else:
+    container_executable, container_arguments = 'component_container_events_cbg', []
 
 def generate_launch_description():
 
@@ -121,9 +130,9 @@ def generate_launch_description():
         namespace=uav_name,
         name='waypoint_flier_native_container',
         package = 'rclcpp_components',
-        executable = 'component_container_events_cbg',
+        executable = container_executable,
         output = 'screen',
-        arguments = ['--ros-args', '--log-level', LaunchConfiguration('log_level')],
+        arguments = container_arguments + ['--ros-args', '--log-level', LaunchConfiguration('log_level')],
         composable_node_descriptions=[node],
         condition = IfCondition(standalone)
     ))

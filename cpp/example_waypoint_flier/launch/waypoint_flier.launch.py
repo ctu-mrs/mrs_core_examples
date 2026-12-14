@@ -16,6 +16,9 @@ from launch.substitutions import (
 ## https://github.com/MetroRobots/rosetta_launch?tab=readme-ov-file
 
 from ament_index_python.packages import get_package_share_directory
+from mrs_lib import component_container
+
+container_executable, container_arguments = component_container('events-cbg')
 
 def generate_launch_description():
 
@@ -132,9 +135,9 @@ def generate_launch_description():
         namespace=uav_name,
         name= 'waypoint_flier_container',
         package='rclcpp_components',
-        executable='component_container_events_cbg',
+        executable=container_executable,
         output='screen',
-        arguments = ['--ros-args', '--log-level', LaunchConfiguration('log_level')],
+        arguments = container_arguments + ['--ros-args', '--log-level', LaunchConfiguration('log_level')],
         composable_node_descriptions=[waypoint_flier_node],
         condition = IfCondition(standalone)
 

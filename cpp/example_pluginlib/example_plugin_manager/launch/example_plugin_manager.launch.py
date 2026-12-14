@@ -11,6 +11,9 @@ from launch.substitutions import (
         )
 
 from ament_index_python.packages import get_package_share_directory
+from mrs_lib import component_container
+
+container_executable, container_arguments = component_container('events-cbg')
 
 def generate_launch_description():
 
@@ -79,9 +82,10 @@ def generate_launch_description():
         name= 'example_plugin_manager_container',
         namespace='example_plugin_manager',
         package='rclcpp_components',
-        executable='component_container_events_cbg',
+        executable=container_executable,
+        arguments=container_arguments,
+        # arguments=container_arguments + ['--ros-args', '--log-level', LaunchConfiguration('log_level')],
         output='screen',
-        # arguments = ['--ros-args', '--log-level', LaunchConfiguration('log_level')],
         composable_node_descriptions=[example_plugin_manager],
         condition = IfCondition(standalone)
     ))
