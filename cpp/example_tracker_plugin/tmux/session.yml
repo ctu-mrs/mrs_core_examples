@@ -6,6 +6,7 @@ attach: false
 tmux_options: -f <%= `ros2 pkg prefix --share mrs_uav_core`.strip %>/config/tmux.conf
 # you can modify these
 pre_window: export UAV_NAME=uav1;
+            export RUN_TYPE=simulation;
             export UAV_TYPE=x500;
             export PLATFORM_CONFIG=`ros2 pkg prefix mrs_multirotor_simulator`/share/mrs_multirotor_simulator/config/mrs_uav_system/$UAV_TYPE.yaml;
             export WORLD_CONFIG=./config/world_config.yaml;
@@ -33,8 +34,8 @@ windows:
   - takeoff:
       layout: tiled
       panes:
-        - ros2 launch mrs_uav_autostart automatic_start.launch.py
-        - waitForCore && ./takeoff.sh
+        - ros2 launch mrs_uav_autostart automatic_start.launch.py custom_config:=./config/custom_config.yaml
+        - waitForCore && waitForAutomaticStart && armAndOffboard
   - status:
       layout: tiled
       panes:
@@ -58,4 +59,4 @@ windows:
   - layout:
       layout: tiled
       panes:
-        - waitForControl; sleep 3; ~/.i3/layout_manager.sh ./layout.json
+        - waitForCore && applyI3Layout ./layout.json 'RViz$' 'rqt$'
